@@ -1,7 +1,7 @@
 FluentNest
 ----------
 
-* [[Filters|#Filters]]
+* Filters
  * Basics
  * ValueWithin
 * Aggregations
@@ -13,4 +13,9 @@ FluentNest
 * TopHits
 * Distinct
 
-#Filters
+# Filters
+# Aggregations
+# GroupBy
+# Histogram
+# TopHits
+# Distinct
