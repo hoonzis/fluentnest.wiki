@@ -56,6 +56,7 @@ Currently supported basics aggregatsions are:
 * Cardinality
 * Percentile
 * Stats
+* Max
 
 All of them can be used the same way:
 ### Basics
