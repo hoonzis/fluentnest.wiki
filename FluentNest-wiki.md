@@ -3,9 +3,7 @@
  * Composing filters
  * ValueWithin
 * Aggregations
- * Sum
- * Count
- * Cardinality
+ * Basics
  * Conditional
 * GroupBy
 * Histogram
@@ -50,6 +48,39 @@ var users = client.Search<User>(s => s.Filter(filter));
     var users = client.Search<User>(sc => sc.FilteredOn(Filters.ValueWithin<User>(x => x.Name, list)));
 
 ## Aggregations
+Currently supported basics aggregatsions are:
+
+* Sum
+* Average
+* Count
+* Cardinality
+* Percentile
+* Stats
+
+All of them can be used the same way:
+### Basics
+
+    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+	.SumBy(x=>x.Price)
+    ));
+
+### Conditional aggregations
+All the aggregations method can take a lambda filter as second parametr, this allows to filter each aggregation
+
+    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+	.SumBy(x => x.Price, x => x.Sold == true)
+    ));
+
+### Retrieving multiple aggregations in the same time
+
+    var result = client.Search<Car>(s => s.Aggregations(agg => agg
+	.CountBy(x => x.Name, c => c.EngineType == EngineType.Diesel)
+	.SumBy(x => x.Price)
+	.AverageBy(x => x.Length)
+	.CountBy(x => x.CarType)
+	.CardinalityBy(x => x.EngineType))
+    );
+
 ## GroupBy
 ## Histogram
 ## TopHits
