@@ -166,6 +166,7 @@ There are also dedicated methods to retieve the values.
     var oldestt = firstNotionality.GetSortedTopHits<User>(x => x.Name, SortType.Ascending).ToList();
     Check.That(oldestt).HasSize(10);
 
+Few more details about TopHits are available on [this blog](http://www.hoonzis.com/elasticsearch-tophits-fluentnest/)
 
 ## Distinct values
 
