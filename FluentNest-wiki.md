@@ -29,11 +29,12 @@ FluentNest will translate the lambda passed into combination of *And*, *Or*, *Bo
 
 
 Other usefull way of composing filters is their creation outside of the query. In some cases you might want to compose your filter outside of the query.
-
+```csharp
     var filter = Filters
         .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
         .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
     var users = client.Search<User>(s => s.Filter(filter));
+```
 
 This becomes usefull when you want to conditionaly filter the query based on some external criteria.
 
