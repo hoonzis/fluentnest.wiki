@@ -154,10 +154,9 @@ Top hits aggregations are and easy way to get the documents snapshot per each bu
 To get the documents that contribute in certain way to each bucket, *SortedTopHits* provides a way to sort the top hits. For instance the following query tries to get the maximum per bucket and for each bucket, we get the documents that contribute to the maximum.
 
     var result = client.Search<User>(search => search.Aggregations(agg => agg
-	// get 40 first users, sort by name. for each user retrieve name and email
-	.SortedTopHits(40, x=>x.Age, SortType.Descending, x=>x.Name, y=>y.Email)
-	.MaxBy(x=>x.Age)
-	.GroupBy(b => b.Nationality))
+        .SortedTopHits(40, x=>x.Age, SortType.Descending, x=>x.Name, y=>y.Email)
+        .MaxBy(x=>x.Age)
+        .GroupBy(b => b.Nationality))
     );
 
 There are also dedicated methods to retieve the values.
