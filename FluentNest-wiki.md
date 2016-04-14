@@ -58,12 +58,13 @@ Currently supported basics aggregatsions are:
 * Stats
 * Max
 
-All of them can be used the same way:
+All of them can be used the same way, here are few examples:
 ### Basics
 
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
 	.SumBy(x=>x.Price)
     ));
+   var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.MaxBy(x=>x.Length)));
 
 ### Conditional aggregations
 All the aggregations method can take a lambda filter as second parametr, this allows to filter each aggregation
