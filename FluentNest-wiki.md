@@ -137,16 +137,16 @@ Other way is to wrap any previous aggregation into a histogram.
 Of course histograms can be wrapped by groups and vice-versa.
 
     var histogram = client.Search<Car>(s => s.Aggregations(a => a
-	.DateHistogram(x => x.Timestamp, DateInterval.Month)
-	.GroupBy(x => x.CarType))
+        .DateHistogram(x => x.Timestamp, DateInterval.Month)
+        .GroupBy(x => x.CarType))
     );
 
 ## TopHits
 Top hits aggregations are and easy way to get the documents snapshot per each buckets. One has to provide the size and the fields of the document to retrieve (not obligatory). This example will get 3 documents per bucket, retrieving the *Name* of each document.
 
     var result = client.Search<Car>(search => search.Aggregations(agg => agg
-	.TopHits(3, x => x.Name)
-	.GroupBy(b => b.CarType)
+        .TopHits(3, x => x.Name)
+        .GroupBy(b => b.CarType)
     ));
 
 
