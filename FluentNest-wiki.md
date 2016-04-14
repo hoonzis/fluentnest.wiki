@@ -14,40 +14,47 @@
 There are two discinct ways to filter documents in ElasticSearch [Filtered](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-filtered-query.html) and [Filter](https://www.elastic.co/guide/en/elasticsearch/guide/current/_queries_and_filters.html). Both can be achieved with FluentNest.
 
 ### Basics
-
-    var startDate = new DateTime(2010, 1, 1);
-    var result = client.Search<Car>(s => s.FilterOn(x => x.Timestamp == startDate));
-
+```csharp
+var startDate = new DateTime(2010, 1, 1);
+var result = client.Search<Car>(s => s.FilterOn(x => x.Timestamp == startDate));
+```
 Basic data types are supported, including enums:
 
-   var result = client.Search<Car>(s => s.Filter(Filters.CreateFilter<Car>(x => x.EngineType == EngineType.Diesel)));
+```csharp
+var result = client.Search<Car>(s => s.Filter(Filters.CreateFilter<Car>(x => x.EngineType == EngineType.Diesel)));
+```
 
 ### Composing filters
 FluentNest will translate the lambda passed into combination of *And*, *Or*, *Bool* or similar filters.
 
-    client.Search<Car>(s => s.FilterOn(x => x.Timestamp >= startDate && x.Timestamp <= endDate && x.CarType == "type0"));
-
+```csharp
+client.Search<Car>(s => s.FilterOn(x => x.Timestamp >= startDate && x.Timestamp <= endDate && x.CarType == "type0"));
+```
 
 Other usefull way of composing filters is their creation outside of the query. In some cases you might want to compose your filter outside of the query.
 ```csharp
-    var filter = Filters
-        .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
-        .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
-    var users = client.Search<User>(s => s.Filter(filter));
+var filter = Filters
+    .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
+    .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
+var users = client.Search<User>(s => s.Filter(filter));
 ```
 
 This becomes usefull when you want to conditionaly filter the query based on some external criteria.
 
-    var filter = Filters.CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5);
-    if(filterMail) {
-        filter = filter.AndFilteredOn<User>(x => x.Email == "Email@email1.com");
-    }
-    var users = client.Search<User>(s => s.Filter(filter));
+```csharp
+var filter = Filters.CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5);
+if(filterMail) {
+    filter = filter.AndFilteredOn<User>(x => x.Email == "Email@email1.com");
+}
+var users = client.Search<User>(s => s.Filter(filter));
+```
+### Values Within Filter
+This filter can be used to check whether given field or property of a document falls within a provided list.
 
-### Value Within Filter
-
-    var list = new List<string> {"name1", "name2"};
-    var users = client.Search<User>(sc => sc.FilteredOn(Filters.ValueWithin<User>(x => x.Name, list)));
+```csharp
+var list = new List<string> {"name1", "name2"};
+var users = client.Search<User>(sc => sc.FilteredOn(Filters.ValueWithin<User>(x => x.Name, list)));
+```
 
 ## Aggregations
 Currently supported basics aggregatsions are:
@@ -63,48 +70,59 @@ Currently supported basics aggregatsions are:
 All of them can be used the same way, here are few examples:
 ### Basics
 
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.SumBy(x=>x.Price)));
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.MaxBy(x=>x.Length)));
-    var sum = result.Aggs.GetSum<Car, decimal>(x => x.Price);
+```csharp
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.SumBy(x=>x.Price)));
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.MaxBy(x=>x.Length)));
+var sum = result.Aggs.GetSum<Car, decimal>(x => x.Price);
+```
 
 ### Conditional aggregations
 All the aggregations method can take a lambda filter as second parametr, this allows to filter each aggregation
 
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-        .SumBy(x => x.Price, x => x.Sold == true)
-    ));
+```csharp
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+    .SumBy(x => x.Price, x => x.Sold == true)
+));
+```
 
 ### Retrieving multiple aggregations in the same time
 
-    var result = client.Search<Car>(s => s.Aggregations(agg => agg
-        .CountBy(x => x.Name, c => c.EngineType == EngineType.Diesel)
-        .SumBy(x => x.Price)
-        .AverageBy(x => x.Length)
-        .CountBy(x => x.CarType)
-        .CardinalityBy(x => x.EngineType))
-    );
+```csharp
+var result = client.Search<Car>(s => s.Aggregations(agg => agg
+    .CountBy(x => x.Name, c => c.EngineType == EngineType.Diesel)
+    .SumBy(x => x.Price)
+    .AverageBy(x => x.Length)
+    .CountBy(x => x.CarType)
+   .CardinalityBy(x => x.EngineType))
+);
+```
 
 ### Retrieving the values
 FluentNest provides a typed container for results, which faciliates the retrieval of values. One does not need to repeat always the type of stored entity
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-	.MinBy(x => x.Length)
-	.MaxBy(x=> x.Length))
-    );
 
-    var container = result.Aggs.AsContainer<Car>();
-    var min = container.GetMin(x => x.Length);
-    var max = container.GetMax(x => x.Length);
+```csharp
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+    .MinBy(x => x.Length)
+    .MaxBy(x=> x.Length))
+);
+
+var container = result.Aggs.AsContainer<Car>();
+var min = container.GetMin(x => x.Length);
+var max = container.GetMax(x => x.Length);
+```
 
 ## GroupBy
 Grouping values is quite essential when creating statistical reports. The most common ussage is a grouping combined with aggregations.
 
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-        .SumBy(s => s.Price)
-        .GroupBy(s => s.EngineType))
-    );
+```csharp
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+    .SumBy(s => s.Price)
+    .GroupBy(s => s.EngineType))
+);
 
-    var carTypesList = result.Aggs.GetGroupBy<Car>(x => x.EngineType);
-    var carTypesDictionary = result.Aggs.GetDictioanry<Car,EngineType>(x => x.EngineType);
+var carTypesList = result.Aggs.GetGroupBy<Car>(x => x.EngineType);
+var carTypesDictionary = result.Aggs.GetDictioanry<Car,EngineType>(x => x.EngineType);
+```
 
 Two methods are available to retrieve the results - one gives you an IEnumerable of *INestItem* (NEST defined objects) and the other a simple dictionary.
 
@@ -112,69 +130,82 @@ Two methods are available to retrieve the results - one gives you an IEnumerable
 
 Nested groups are wery natural with FluentNest. As a general rule, any aggregation before the *GroupBy* call is grouped, including a different *GroupBy* call.
 
-    var result =client.Search<Car>(search =>search.Aggregations(agg => agg
-        .SumBy(s => s.Price)
-        .GroupBy(s => s.EngineType)
-        .GroupBy(b => b.CarType)
-    ));
+```csharp
+var result =client.Search<Car>(search =>search.Aggregations(agg => agg
+    .SumBy(s => s.Price)
+    .GroupBy(s => s.EngineType)
+    .GroupBy(b => b.CarType)
+));
+```
 
 ## Histogram
 Histograms are useful to get documents in buckets, depending on their distribution. There are two ways to use them with *FluentNest*. Either we are interested in the documents per each bucket or we might want to aggregate the data per bucket (sums, averages).
 
-This is the first example, just getting the histogram
+This is the first example, just getting the histogram.
 
-    var histogram = client.Search<Car>(s => s.Aggregations(a => a
-        .DateHistogram(x => x.Timestamp, DateInterval.Month)
-    );
+```csharp
+var histogram = client.Search<Car>(s => s.Aggregations(a => a
+    .DateHistogram(x => x.Timestamp, DateInterval.Month)
+);
+```
 
 Other way is to wrap any previous aggregation into a histogram.
 
-    var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-        .SumBy(y => y.Price)
-        .IntoHistogram(y => y.Length, 5)
-    ));
+```csharp
+var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
+    .SumBy(y => y.Price)
+    .IntoHistogram(y => y.Length, 5)
+));
 
+```
 Of course histograms can be wrapped by groups and vice-versa.
 
-    var histogram = client.Search<Car>(s => s.Aggregations(a => a
-        .DateHistogram(x => x.Timestamp, DateInterval.Month)
-        .GroupBy(x => x.CarType))
-    );
+```csharp
+var histogram = client.Search<Car>(s => s.Aggregations(a => a
+    .DateHistogram(x => x.Timestamp, DateInterval.Month)
+    .GroupBy(x => x.CarType))
+);
+```
 
 ## TopHits
 Top hits aggregations are and easy way to get the documents snapshot per each buckets. One has to provide the size and the fields of the document to retrieve (not obligatory). This example will get 3 documents per bucket, retrieving the *Name* of each document.
 
-    var result = client.Search<Car>(search => search.Aggregations(agg => agg
-        .TopHits(3, x => x.Name)
-        .GroupBy(b => b.CarType)
-    ));
-
+```csharp
+var result = client.Search<Car>(search => search.Aggregations(agg => agg
+    .TopHits(3, x => x.Name)
+    .GroupBy(b => b.CarType)
+));
+```
 
 ### Sorted Top Hits
 
 To get the documents that contribute in certain way to each bucket, *SortedTopHits* provides a way to sort the top hits. For instance the following query tries to get the maximum per bucket and for each bucket, we get the documents that contribute to the maximum.
 
-    var result = client.Search<User>(search => search.Aggregations(agg => agg
-        .SortedTopHits(40, x=>x.Age, SortType.Descending, x=>x.Name, y=>y.Email)
-        .MaxBy(x=>x.Age)
-        .GroupBy(b => b.Nationality))
-    );
+```csharp
+var result = client.Search<User>(search => search.Aggregations(agg => agg
+    .SortedTopHits(40, x=>x.Age, SortType.Descending, x=>x.Name, y=>y.Email)
+    .MaxBy(x=>x.Age)
+    .GroupBy(b => b.Nationality))
+);
+```
 
 There are also dedicated methods to retieve the values.
 
-    var userByNationality = result.Aggs.GetGroupBy<User>(x => x.Nationality).ToList();
-    var firstNotionality = userByNationality.First();
-    var oldestt = firstNotionality.GetSortedTopHits<User>(x => x.Name, SortType.Ascending).ToList();
-    Check.That(oldestt).HasSize(10);
-
+```csharp
+var userByNationality = result.Aggs.GetGroupBy<User>(x => x.Nationality).ToList();
+var firstNotionality = userByNationality.First();
+var oldestt = firstNotionality.GetSortedTopHits<User>(x => x.Name, SortType.Ascending).ToList();
+Check.That(oldestt).HasSize(10);
+```
 Few more details about TopHits are available on [this blog](http://www.hoonzis.com/elasticsearch-tophits-fluentnest/)
 
 ## Distinct values
 
-    var result = client.Search<Car>(search => search.Aggregations(x => agg
-        .DistinctBy<Car>(x => x.CarType)
-        .DistinctBy(x => x.EngineType)
-    ));
-
-    var distinctCarTypes = result.Aggs.GetDistinct<Car, String>(x => x.CarType);
-    var engineTypes = result.Aggs.GetDistinct<Car, EngineType>(x => x.EngineType);
+```csharp
+var result = client.Search<Car>(search => search.Aggregations(x => agg
+    .DistinctBy<Car>(x => x.CarType)
+    .DistinctBy(x => x.EngineType)
+));
+var distinctCarTypes = result.Aggs.GetDistinct<Car, String>(x => x.CarType);
+var engineTypes = result.Aggs.GetDistinct<Car, EngineType>(x => x.EngineType);
+```
