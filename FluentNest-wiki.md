@@ -71,7 +71,7 @@ All of them can be used the same way, here are few examples:
 All the aggregations method can take a lambda filter as second parametr, this allows to filter each aggregation
 
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-	.SumBy(x => x.Price, x => x.Sold == true)
+        .SumBy(x => x.Price, x => x.Sold == true)
     ));
 
 ### Retrieving multiple aggregations in the same time
@@ -170,3 +170,11 @@ There are also dedicated methods to retieve the values.
 
 
 ## Distinct values
+
+    var result = client.Search<Car>(search => search.Aggregations(x => agg
+        .DistinctBy<Car>(x => x.CarType)
+        .DistinctBy(x => x.EngineType)
+    ));
+
+    var distinctCarTypes = result.Aggs.GetDistinct<Car, String>(x => x.CarType);
+    var engineTypes = result.Aggs.GetDistinct<Car, EngineType>(x => x.EngineType);
