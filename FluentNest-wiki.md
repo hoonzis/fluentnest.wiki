@@ -1,4 +1,4 @@
-* [Filters|#filters]
+* [[Filters|#filters]]
  * Basics
  * Composing filters
  * ValueWithin
