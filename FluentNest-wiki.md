@@ -1,4 +1,4 @@
-* [[Filters]]
+* Filters
  * Basics
  * Composing filters
  * ValueWithin
@@ -31,16 +31,16 @@ FluentNest will translate the lambda passed into combination of *And*, *Or*, *Bo
 Other usefull way of composing filters is their creation outside of the query. In some cases you might want to compose your filter outside of the query.
 
     var filter = Filters
-          .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
-          .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
+        .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
+        .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
     var users = client.Search<User>(s => s.Filter(filter));
 
 This becomes usefull when you want to conditionaly filter the query based on some external criteria.
 
     var filter = Filters.CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5);
-    if(filterMail)
-	filter = filter.AndFilteredOn<User>(x => x.Email == "Email@email1.com");
-
+    if(filterMail) {
+        filter = filter.AndFilteredOn<User>(x => x.Email == "Email@email1.com");
+    }
     var users = client.Search<User>(s => s.Filter(filter));
 
 ### Value Within Filter
@@ -64,7 +64,6 @@ All of them can be used the same way, here are few examples:
 
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.SumBy(x=>x.Price)));
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.MaxBy(x=>x.Length)));
-
     var sum = result.Aggs.GetSum<Car, decimal>(x => x.Price);
 
 ### Conditional aggregations
@@ -77,11 +76,11 @@ All the aggregations method can take a lambda filter as second parametr, this al
 ### Retrieving multiple aggregations in the same time
 
     var result = client.Search<Car>(s => s.Aggregations(agg => agg
-	.CountBy(x => x.Name, c => c.EngineType == EngineType.Diesel)
-	.SumBy(x => x.Price)
-	.AverageBy(x => x.Length)
-	.CountBy(x => x.CarType)
-	.CardinalityBy(x => x.EngineType))
+        .CountBy(x => x.Name, c => c.EngineType == EngineType.Diesel)
+        .SumBy(x => x.Price)
+        .AverageBy(x => x.Length)
+        .CountBy(x => x.CarType)
+        .CardinalityBy(x => x.EngineType))
     );
 
 ### Retrieving the values
@@ -99,8 +98,8 @@ FluentNest provides a typed container for results, which faciliates the retrieva
 Grouping values is quite essential when creating statistical reports. The most common ussage is a grouping combined with aggregations.
 
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-	.SumBy(s => s.Price)
-	.GroupBy(s => s.EngineType))
+        .SumBy(s => s.Price)
+        .GroupBy(s => s.EngineType))
     );
 
     var carTypesList = result.Aggs.GetGroupBy<Car>(x => x.EngineType);
@@ -113,9 +112,9 @@ Two methods are available to retrieve the results - one gives you an IEnumerable
 Nested groups are wery natural with FluentNest. As a general rule, any aggregation before the *GroupBy* call is grouped, including a different *GroupBy* call.
 
     var result =client.Search<Car>(search =>search.Aggregations(agg => agg
-	.SumBy(s => s.Price)
-	.GroupBy(s => s.EngineType)
-	.GroupBy(b => b.CarType)
+        .SumBy(s => s.Price)
+        .GroupBy(s => s.EngineType)
+        .GroupBy(b => b.CarType)
     ));
 
 ## Histogram
@@ -124,14 +123,14 @@ Histograms are useful to get documents in buckets, depending on their distributi
 This is the first example, just getting the histogram
 
     var histogram = client.Search<Car>(s => s.Aggregations(a => a
-	.DateHistogram(x => x.Timestamp, DateInterval.Month)
+        .DateHistogram(x => x.Timestamp, DateInterval.Month)
     );
 
 Other way is to wrap any previous aggregation into a histogram.
 
     var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
-	.SumBy(y => y.Price)
-	.IntoHistogram(y => y.Length, 5)
+        .SumBy(y => y.Price)
+        .IntoHistogram(y => y.Length, 5)
     ));
 
 Of course histograms can be wrapped by groups and vice-versa.
