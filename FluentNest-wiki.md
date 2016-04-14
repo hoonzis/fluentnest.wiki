@@ -6,6 +6,9 @@
  * Basics
  * Conditional
 * GroupBy
+ * Basics
+ * Nested groups
+ * Dynamic nested groups
 * Histogram
 * TopHits
 * Distinct
@@ -137,6 +140,17 @@ var result =client.Search<Car>(search =>search.Aggregations(agg => agg
     .GroupBy(b => b.CarType)
 ));
 ```
+
+### Dynamic nested groups
+In some cases you might need to group dynamically on multiple criteria specified at run-time. For such cases there is an overload of **GroupBy** which takes the name of the field for grouping. This overload can be used to obtain nested grouping on a list of fields:
+
+```csharp
+var result = client.Search<Car>(search => search.Aggregations(x => agg
+    .SumBy<Car>(s => s.Price)
+    .GroupBy(new List<string> {"engineType", "carType"})
+));
+```
+
 
 ## Histogram
 Histograms are useful to get documents in buckets, depending on their distribution. There are two ways to use them with *FluentNest*. Either we are interested in the documents per each bucket or we might want to aggregate the data per bucket (sums, averages).
