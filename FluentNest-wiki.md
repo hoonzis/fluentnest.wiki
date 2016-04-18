@@ -2,16 +2,16 @@
  * [Basic filtering](#basic-filtering)
  * [Composing filters](#composing-filters)
  * [Value Within Filter](#value-within-filter)
-* Aggregations
- * Basics
- * Conditional
-* GroupBy
- * Basics
- * Nested groups
- * Dynamic nested groups
-* Histogram
-* TopHits
-* Distinct
+* [Aggregations](#aggregations)
+ * [Basic aggregations](#basic-aggregations)
+ * [Conditional aggregations](#conditional-aggregations)
+* [GroupBys](#groupbys)
+ * [Basic grouping](#basic-grouping)
+ * [Nested groups](#nested-groups)
+ * [Dynamic nested groups](#dynamic-nested-groups)
+* [Histogram](#histogram)
+* [TopHits](#tophits)
+* [Distinct values](#distinct-values)
 
 ## Filters
 There are two discinct ways to filter documents in ElasticSearch [Filtered](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-filtered-query.html) and [Filter](https://www.elastic.co/guide/en/elasticsearch/guide/current/_queries_and_filters.html). Both can be achieved with FluentNest.
@@ -71,7 +71,7 @@ Currently supported basics aggregatsions are:
 * Max
 
 All of them can be used the same way, here are few examples:
-### Basics
+### Basic aggregations
 
 ```csharp
 var result = client.Search<Car>(sc => sc.Aggregations(agg => agg.SumBy(x=>x.Price)));
@@ -114,7 +114,7 @@ var min = container.GetMin(x => x.Length);
 var max = container.GetMax(x => x.Length);
 ```
 
-## GroupBy
+## GroupBys
 Grouping values is quite essential when creating statistical reports. The most common ussage is a grouping combined with aggregations.
 
 ```csharp
@@ -150,7 +150,6 @@ var result = client.Search<Car>(search => search.Aggregations(x => agg
     .GroupBy(new List<string> {"engineType", "carType"})
 ));
 ```
-
 
 ## Histogram
 Histograms are useful to get documents in buckets, depending on their distribution. There are two ways to use them with *FluentNest*. Either we are interested in the documents per each bucket or we might want to aggregate the data per bucket (sums, averages).
