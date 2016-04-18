@@ -1,7 +1,7 @@
 * [Filters](#filters)
- * Basics
- * Composing filters
- * ValueWithin
+ * [Basic filtering](#basic-filtering)
+ * [Composing filters](#composing-filters)
+ * [Value Within Filter](#value-within-filter)
 * Aggregations
  * Basics
  * Conditional
@@ -16,7 +16,7 @@
 ## Filters
 There are two discinct ways to filter documents in ElasticSearch [Filtered](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-filtered-query.html) and [Filter](https://www.elastic.co/guide/en/elasticsearch/guide/current/_queries_and_filters.html). Both can be achieved with FluentNest.
 
-### Basics
+### Basic filtering
 ```csharp
 var startDate = new DateTime(2010, 1, 1);
 var result = client.Search<Car>(s => s.FilterOn(x => x.Timestamp == startDate));
@@ -51,7 +51,7 @@ if(filterMail) {
 }
 var users = client.Search<User>(s => s.Filter(filter));
 ```
-### Values Within Filter
+### Value Within Filter
 This filter can be used to check whether given field or property of a document falls within a provided list.
 
 ```csharp
