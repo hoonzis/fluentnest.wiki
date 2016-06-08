@@ -126,6 +126,7 @@ var result = client.Search<Car>(sc => sc.Aggregations(agg => agg
 var carTypesList = result.Aggs.GetGroupBy<Car>(x => x.EngineType);
 var carTypesDictionary = result.Aggs.GetDictionary<Car,EngineType>(x => x.EngineType);
 ```
+take into account that EngineType is the type and not the name of the field
 
 Two methods are available to retrieve the results - one gives you an IEnumerable of *INestItem* (NEST defined objects) and the other a simple dictionary.
 
