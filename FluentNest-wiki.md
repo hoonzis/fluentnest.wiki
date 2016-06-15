@@ -14,7 +14,9 @@
 * [Distinct values](#distinct-values)
 
 ## Filters
-There are two discinct ways to filter documents in ElasticSearch [Filtered](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-filtered-query.html) and [Filter](https://www.elastic.co/guide/en/elasticsearch/guide/current/_queries_and_filters.html). Both can be achieved with FluentNest.
+ElasticSearch 1.* used to have two different ways of filtering, in NEST these were awailable as [Filtered](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-filtered-query.html) and [Filter](https://www.elastic.co/guide/en/elasticsearch/guide/current/_queries_and_filters.html) queries.
+
+ElasticSearch 2.* has only one way to filter the queries and *Filtered* query is now obsolate in NEST. Filtering with FluentNest is simple:
 
 ### Basic filtering
 ```csharp
@@ -24,7 +26,7 @@ var result = client.Search<Car>(s => s.FilterOn(x => x.Timestamp == startDate));
 Basic data types are supported, including enums:
 
 ```csharp
-var result = client.Search<Car>(s => s.Filter(Filters.CreateFilter<Car>(x => x.EngineType == EngineType.Diesel)));
+var result = client.Search<Car>(s => s.Filter(x => x.EngineType == EngineType.Diesel));
 ```
 
 ### Composing filters
@@ -34,15 +36,7 @@ FluentNest will translate the lambda passed into combination of *And*, *Or*, *Bo
 client.Search<Car>(s => s.FilterOn(x => x.Timestamp >= startDate && x.Timestamp <= endDate && x.CarType == "type0"));
 ```
 
-Other usefull way of composing filters is their creation outside of the query. In some cases you might want to compose your filter outside of the query.
-```csharp
-var filter = Filters
-    .CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5)
-    .AndFilteredOn<User>(x => x.Email == "Email@email1.com");
-var users = client.Search<User>(s => s.Filter(filter));
-```
-
-This becomes usefull when you want to conditionaly filter the query based on some external criteria.
+Other usefull way of composing filters is their creation outside of the query. In some cases you might want to compose your filter outside of the query specially if there is some filters should be applied only if certain conditions in your code are met. This becomes usefull when you want to conditionaly filter the query based on some external criteria.
 
 ```csharp
 var filter = Filters.CreateFilter<User>(x => x.Name == "name1" && x.Age >= 5);
@@ -51,6 +45,7 @@ if(filterMail) {
 }
 var users = client.Search<User>(s => s.Filter(filter));
 ```
+
 ### Value Within Filter
 This filter can be used to check whether given field or property of a document falls within a provided list.
 
